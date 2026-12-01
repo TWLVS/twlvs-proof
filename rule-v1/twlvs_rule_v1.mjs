@@ -8,8 +8,14 @@ export function slotStart(gameId) {
 }
 export const quarterRound = (gameId, q) => Math.floor((slotStart(gameId) + q * 60 - GENESIS) / PERIOD) + 2;
 export const anuCommitment = async (anuHex) => hex(await crypto.subtle.digest("SHA-256", bytes(anuHex)));
+// The exact text that is hashed for one side of one quarter.
+export const quarterMessage = (gameId, side, q, anuHex, drandRandomnessHex) =>
+  `${RULE}|${gameId}|${side}|${q}|${anuHex.toLowerCase()}|${drandRandomnessHex.toLowerCase()}`;
+// SHA-256 of that text (UTF-8), as 64 lowercase hex characters.
+export const quarterHash = async (gameId, side, q, anuHex, drandRandomnessHex) =>
+  hex(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(quarterMessage(gameId, side, q, anuHex, drandRandomnessHex))));
+// Goals (0-3) = the first 2 bits of the hash.
 export async function quarterScore(gameId, side, q, anuHex, drandRandomnessHex) {
-  const msg = `${RULE}|${gameId}|${side}|${q}|${anuHex.toLowerCase()}|${drandRandomnessHex.toLowerCase()}`;
-  const h = new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(msg)));
-  return h[0] >> 6;
+  const h = await quarterHash(gameId, side, q, anuHex, drandRandomnessHex);
+  return parseInt(h.slice(0, 2), 16) >> 6;
 }

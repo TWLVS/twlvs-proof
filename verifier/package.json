@@ -1,0 +1,13 @@
+{
+  "name": "twlvs-verifier",
+  "private": true,
+  "type": "module",
+  "description": "Rechecks finished TWLVS games from public data only (rule v1).",
+  "scripts": {
+    "test": "node --test test/*.test.mjs && node ../rule-v1/test_rule_v1.mjs"
+  },
+  "engines": { "node": ">=18" },
+  "dependencies": {
+    "@noble/curves": "1.4.0"
+  }
+}
