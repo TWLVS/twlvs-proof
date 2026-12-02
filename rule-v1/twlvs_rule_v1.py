@@ -18,6 +18,14 @@ def quarter_round(game_id: str, q: int) -> int:
 def anu_commitment(anu_hex: str) -> str:
     return hashlib.sha256(bytes.fromhex(anu_hex)).hexdigest()
 
+def quarter_message(game_id: str, side: str, q: int, anu_hex: str, drand_randomness_hex: str) -> str:
+    """The exact text that is hashed for one side of one quarter."""
+    return f"{RULE}|{game_id}|{side}|{q}|{anu_hex.lower()}|{drand_randomness_hex.lower()}"
+
+def quarter_hash(game_id: str, side: str, q: int, anu_hex: str, drand_randomness_hex: str) -> str:
+    """SHA-256 of that text (UTF-8), as 64 lowercase hex characters."""
+    return hashlib.sha256(quarter_message(game_id, side, q, anu_hex, drand_randomness_hex).encode("utf-8")).hexdigest()
+
 def quarter_score(game_id: str, side: str, q: int, anu_hex: str, drand_randomness_hex: str) -> int:
-    msg = f"{RULE}|{game_id}|{side}|{q}|{anu_hex.lower()}|{drand_randomness_hex.lower()}"
-    return hashlib.sha256(msg.encode("utf-8")).digest()[0] >> 6
+    """Goals (0-3) = the first 2 bits of the hash."""
+    return int(quarter_hash(game_id, side, q, anu_hex, drand_randomness_hex)[:2], 16) >> 6

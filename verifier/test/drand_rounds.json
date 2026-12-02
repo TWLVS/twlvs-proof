@@ -1,0 +1,45 @@
+{
+  "note": "Real drand quicknet rounds for the rule v1 test vectors, fetched from api.drand.sh on 27 Nov 2026. Test data only.",
+  "rounds": {
+    "34177033": {
+      "round": 34177033,
+      "randomness": "aec224cda8170d4d703c304d6beefc239a132736efe1cc6bd4d5949fdf50b62d",
+      "signature": "8deaa702f0b70796189fd7dfbb50c84e716fcf5b140bd6c74fb41235c52a818c62f19e56aed64257ca5adb220fcbad6c"
+    },
+    "34177053": {
+      "round": 34177053,
+      "randomness": "2d1058aa9e46f831f082270befcf8ce44da1e72bdd30be5fe9a27d4593c1a73e",
+      "signature": "b1d067c063d34c6228aad1c196f671ac5238d6733ecaad4f1b6de83ea7502da29c573ea34e9d0114014921a270c25c39"
+    },
+    "34177073": {
+      "round": 34177073,
+      "randomness": "629745a8a6ae384539110184978ffde81bc7d80b9973824a03e6ac38ad5ac9ac",
+      "signature": "88db01b74cdcc0c43497163555409f8ab97cc23bfc95938b9e6450db77780c9c1b26de3ab5f8a6b691f7a0130a7690ae"
+    },
+    "34177093": {
+      "round": 34177093,
+      "randomness": "a9014412c329a6061dfb5e4417a42899e99a654586b458c23c16979f585a7f0a",
+      "signature": "a3e3e102125075789709c85e9a40bec6f053672bff5ef65a3d5ad3eb37553c547fe85b2e812e1dff46b9b794bf220f8d"
+    },
+    "34205733": {
+      "round": 34205733,
+      "randomness": "e37bfabaf7f0d2b1b9378df809835623ec05e30d8d175f551adf7a063120c417",
+      "signature": "86f85d94ff9c7fd1780b0cffe9b0c51aa2482166300da926544539280a4b929e70f1d0d4a96ec3e66331ba4306cf8db0"
+    },
+    "34205753": {
+      "round": 34205753,
+      "randomness": "f34c96be7af10742e74f6a3e54c49e6d31752a28340afb9516af894ea5c0bcf4",
+      "signature": "8f111260d1dd6ae024fee0ab53f859cf5bf65c51d1901cde6f28f3a24446f33b00c84a547e24de20745e5601c63d63d6"
+    },
+    "34205773": {
+      "round": 34205773,
+      "randomness": "2bc99341db9a76e5638b8d4c8b3b3ae529871c52755c615c2ad5cf2eb25c5b29",
+      "signature": "873137c4a03404d2011ac5cc26ab12c1fc867be81bd1025aa1d06e6ef78166590ecd186fc09539dc94af1b55a9c080a3"
+    },
+    "34205793": {
+      "round": 34205793,
+      "randomness": "5698f24ee48642af1a52f7ede62fab596e302696fdadd5407fe5cc1bcbc479f7",
+      "signature": "b07fd1d6a4afcc055db44e69a851f2b1b1cc46fedeb348211c9c9aa663b49a60df6b297f05087a888427ca4f833d8972"
+    }
+  }
+}

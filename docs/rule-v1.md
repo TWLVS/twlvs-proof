@@ -70,7 +70,7 @@ Example: `twlvs-rule-v1|1-20261213-001|home|1|4617…da21|<64 hex>`
 3. The score is the first byte of H shifted right by 6: values 0, 1, 2 or 3, each with probability exactly 1/4.
 4. A side's game score is the sum of its four quarter scores (0–12). Win 2, tie 1, loss 0.
 
-Knockout games on Championship Day that end tied go to overtime; the overtime format is not part of rule v1 and will be added in a later version before 12 Dec 2027.
+Any Championship Day game that ends tied, the Championship included, goes to overtime. The format was decided on 25 Nov 2026: first goal wins, with one draw that gives the goal to exactly one team (50/50), shown 30 seconds after the fourth-quarter score. It is not part of rule v1 and will be published as rule v2 before 12 Dec 2027.
 
 ## Published files
 
@@ -169,7 +169,7 @@ Slot 288 shows the date rule: the game is on League Time date 22 Nov but its qua
 
 ## Reference code
 
-These two implementations both reproduce the test vectors above (checked 24 Nov 2026). They cover scoring only; fetching from ANU and drand and checking drand's BLS signature are separate.
+These two implementations both reproduce the test vectors above (checked 24 Nov 2026; split into message, hash and score functions on 1 Dec 2026 with the same results, so a verifier can show the hash itself). They cover scoring only; fetching from ANU and drand and checking drand's BLS signature are separate. The tests (`rule-v1/test_rule_v1.mjs` and `.py`) take an optional file path, so a game's evidence JSON downloaded from its Verify Result page can be checked with them. The full command-line verifier, which also fetches and checks the commitment and the drand rounds, is in `verifier/` in TWLVS/twlvs-proof.
 
 Python 3:
 
@@ -193,9 +193,14 @@ def quarter_round(game_id: str, q: int) -> int:
 def anu_commitment(anu_hex: str) -> str:
     return hashlib.sha256(bytes.fromhex(anu_hex)).hexdigest()
 
+def quarter_message(game_id, side, q, anu_hex, drand_randomness_hex) -> str:
+    return f"{RULE}|{game_id}|{side}|{q}|{anu_hex.lower()}|{drand_randomness_hex.lower()}"
+
+def quarter_hash(game_id, side, q, anu_hex, drand_randomness_hex) -> str:
+    return hashlib.sha256(quarter_message(game_id, side, q, anu_hex, drand_randomness_hex).encode("utf-8")).hexdigest()
+
 def quarter_score(game_id, side, q, anu_hex, drand_randomness_hex) -> int:
-    msg = f"{RULE}|{game_id}|{side}|{q}|{anu_hex.lower()}|{drand_randomness_hex.lower()}"
-    return hashlib.sha256(msg.encode("utf-8")).digest()[0] >> 6
+    return int(quarter_hash(game_id, side, q, anu_hex, drand_randomness_hex)[:2], 16) >> 6
 ```
 
 JavaScript (browsers and Node 18+), for the "Check it yourself" button and the open-source verifier:
@@ -210,10 +215,13 @@ export function slotStart(gameId) {
 }
 export const quarterRound = (gameId, q) => Math.floor((slotStart(gameId) + q * 60 - GENESIS) / PERIOD) + 2;
 export const anuCommitment = async (anuHex) => hex(await crypto.subtle.digest("SHA-256", bytes(anuHex)));
+export const quarterMessage = (gameId, side, q, anuHex, drandRandomnessHex) =>
+  `${RULE}|${gameId}|${side}|${q}|${anuHex.toLowerCase()}|${drandRandomnessHex.toLowerCase()}`;
+export const quarterHash = async (gameId, side, q, anuHex, drandRandomnessHex) =>
+  hex(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(quarterMessage(gameId, side, q, anuHex, drandRandomnessHex))));
 export async function quarterScore(gameId, side, q, anuHex, drandRandomnessHex) {
-  const msg = `${RULE}|${gameId}|${side}|${q}|${anuHex.toLowerCase()}|${drandRandomnessHex.toLowerCase()}`;
-  const h = new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(msg)));
-  return h[0] >> 6;
+  const h = await quarterHash(gameId, side, q, anuHex, drandRandomnessHex);
+  return parseInt(h.slice(0, 2), 16) >> 6;
 }
 ```
 
