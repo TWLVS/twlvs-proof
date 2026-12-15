@@ -126,17 +126,18 @@ export async function verifyGame(gameId, src) {
     if (r.missing) { check(`Q${q} round ${round} from drand, BLS signature valid`, false, r.errors.join("; ")); continue; }
     check(`Q${q} round ${round} from drand, BLS signature valid`, true);
     check(`Q${q} randomness matches drand's`, pub?.drand_randomness === r.randomness);
-    for (const side of ["home", "away"]) {
+    // Away first, home second, as on the site (Decision Log, 14 Dec 2026).
+    for (const side of ["away", "home"]) {
       const score = await quarterScore(gameId, side, q, row.anu_value, r.randomness);
       total[side] += score;
       check(`Q${q} ${side} ${score}`, Number(pub?.[side]) === score, `published ${pub?.[side]}`);
     }
   }
-  check(`final ${total.home}-${total.away}`, Number(row.home_score) === total.home && Number(row.away_score) === total.away,
-        `published ${row.home_score}-${row.away_score}`);
+  check(`final ${total.away}-${total.home} (away-home)`, Number(row.home_score) === total.home && Number(row.away_score) === total.away,
+        `published ${row.away_score}-${row.home_score}`);
   const late = (row.quarters ?? []).filter((q) => q.revealed_late).map((q) => `Q${q.quarter}`);
   return result(checks.every((c) => c.ok) ? "match" : "mismatch",
-                { score: `${total.home}-${total.away}`, revealedLate: late });
+                { score: `${total.away}-${total.home}`, revealedLate: late });
 }
 
 function parseArgs(argv) {
@@ -177,7 +178,7 @@ export async function main(argv, out = console.log) {
   const summary = { checked: results.length, match: count("match"), mismatch: count("mismatch"), void: count("void"),
                     notFinal: count("not-final"), missing: count("missing"), error: count("error"), proofRef: opts.proofRef };
   if (opts.json) out(JSON.stringify({ summary, results }, null, 2));
-  else out(`\n${summary.match} match, ${summary.mismatch} mismatch, ${summary.void} no result, ${summary.notFinal} not final, ${summary.missing + summary.error} not checked (proof branch: ${opts.proofRef})`);
+  else out(`\nScores are away-home. ${summary.match} match, ${summary.mismatch} mismatch, ${summary.void} no result, ${summary.notFinal} not final, ${summary.missing + summary.error} not checked (proof branch: ${opts.proofRef})`);
   if (summary.mismatch) return 1;
   return summary.match ? 0 : 2;
 }

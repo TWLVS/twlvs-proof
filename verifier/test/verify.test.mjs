@@ -57,7 +57,7 @@ test("both test-vector games match: 8-5 and 7-9, with real BLS checks", async ()
   for (const g of tv.games) {
     const r = await verifyGame(g.game_id, src);
     assert.equal(r.outcome, "match", JSON.stringify(r.checks.filter((c) => !c.ok)));
-    assert.equal(r.score, `${g.final.home}-${g.final.away}`);
+    assert.equal(r.score, `${g.final.away}-${g.final.home}`);
     assert.equal(r.checks.filter((c) => /BLS signature valid/.test(c.name)).length, 4);
   }
   assert.ok(urls.some((u) => u.startsWith("https://api.drand.sh/")), "drand is read directly, not from TWLVS");
@@ -70,7 +70,7 @@ test("a wrong published score is a mismatch", async () => {
   const r = await verifyGame(g.game_id, fakeWorld({ rows: [bad] }).src);
   assert.equal(r.outcome, "mismatch");
   const failed = r.checks.filter((c) => !c.ok).map((c) => c.name);
-  assert.deepEqual(failed, ["Q3 home 3", "final 8-5"]);
+  assert.deepEqual(failed, ["Q3 home 3", "final 5-8 (away-home)"]);
 });
 
 test("an ANU value that doesn't match the commitment is a mismatch", async () => {
@@ -114,7 +114,7 @@ test("--day checks every game and exits 0 only when all match", async () => {
   globalThis.fetch = fakeWorld({ rows: tv.games.map((g) => rowFor(g)) }).src.fetchImpl;
   try {
     assert.equal(await main(["--sandbox", "--day", "2026-11-22"], (l) => lines.push(l)), 0);
-    assert.match(lines.join("\n"), /MATCH {5}1-20261122-001 {2}8-5/);
+    assert.match(lines.join("\n"), /MATCH {5}1-20261122-001 {2}5-8/);
     assert.match(lines.join("\n"), /2 match, 0 mismatch/);
     globalThis.fetch = fakeWorld({ rows: [rowFor(tv.games[0], { away_score: 6 })] }).src.fetchImpl;
     assert.equal(await main(["--sandbox", "1-20261122-001"], () => {}), 1);
